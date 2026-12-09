@@ -116,6 +116,14 @@ export default function DashboardScreen() {
               <Metric label="À payer" value={money(stats?.unpaid_total ?? 0)} detail={`${stats?.unpaid_items ?? 0} en attente`} />
             </View>
 
+            <Pressable accessibilityRole="button" onPress={() => router.push("/expenses")} style={styles.expensesAction}>
+              <View style={styles.expensesActionText}>
+                <Text style={styles.expensesActionTitle}>Gérer mes dépenses</Text>
+                <Text style={styles.expensesActionSubtitle}>Consulter, ajouter et suivre les règlements</Text>
+              </View>
+              <Text style={styles.expensesArrow}>›</Text>
+            </Pressable>
+
             {budget > 0 ? (
               <View style={styles.progressCard}>
                 <View style={styles.progressHeading}>
@@ -172,6 +180,11 @@ const styles = StyleSheet.create({
   metricLabel: { color: colors.muted, fontSize: 11, fontWeight: "600" },
   metricValue: { color: colors.text, fontSize: 16, fontWeight: "700", marginTop: 10 },
   metricDetail: { color: colors.subtle, fontSize: 10, marginTop: 5 },
+  expensesAction: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, padding: 17, marginTop: 20 },
+  expensesActionText: { flex: 1, gap: 5 },
+  expensesActionTitle: { color: colors.text, fontSize: 14, fontWeight: "700" },
+  expensesActionSubtitle: { color: colors.muted, fontSize: 11 },
+  expensesArrow: { color: colors.primary, fontSize: 28, marginLeft: 12 },
   progressCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, padding: 18, marginTop: 18 },
   progressHeading: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   progressTitle: { color: colors.text, fontSize: 13, fontWeight: "700" },
