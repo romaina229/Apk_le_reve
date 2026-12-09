@@ -1,9 +1,9 @@
-import axios, { isAxiosError } from "axios";
+import { create, isAxiosError } from "axios";
 import { assertApiConfigured } from "@/config/env";
 import { notifyUnauthorized } from "@/services/auth/session-events";
 import { tokenStorage } from "@/services/auth/token-storage";
 
-export const apiClient = axios.create({
+export const apiClient = create({
   baseURL: assertApiConfigured(),
   timeout: 15_000,
   headers: { Accept: "application/json", "Content-Type": "application/json" },
