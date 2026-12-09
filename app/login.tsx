@@ -70,6 +70,10 @@ export default function LoginScreen() {
             value={password}
           />
 
+          <Pressable accessibilityRole="button" onPress={() => router.push("/forgot-password")} style={styles.forgotButton}>
+            <Text style={styles.forgotText}>Mot de passe oublié ?</Text>
+          </Pressable>
+
           {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
 
           <Pressable
@@ -106,6 +110,8 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.88 },
   disabled: { opacity: 0.65 },
   buttonText: { color: colors.white, fontSize: 16, fontWeight: "700" },
+  forgotButton: { alignSelf: "flex-end", paddingVertical: 12, marginTop: 5 },
+  forgotText: { color: colors.primary, fontSize: 12, fontWeight: "700" },
   error: { color: colors.danger, fontSize: 13, lineHeight: 19, marginTop: 14 },
   footnote: { color: colors.subtle, fontSize: 11, lineHeight: 17, textAlign: "center", marginTop: 24 },
 });
