@@ -4,12 +4,14 @@ Application mobile native React Native / Expo pour Le Rêve. Elle utilise l'API 
 
 ## Fonctionnalités disponibles dans cette branche
 - Accueil et navigation mobile.
-- Connexion avec identifiant ou adresse e-mail.
+- Inscription et connexion avec identifiant ou adresse e-mail.
 - Restauration de session et jeton conservé dans Expo SecureStore.
 - Déconnexion et traitement centralisé des sessions expirées.
 - Récupération du mot de passe par e-mail et code à 6 chiffres.
 - Tableau de bord connecté aux statistiques des dépenses et aux informations du mariage.
+- Consultation et modification des informations du mariage : noms, date et budget.
 - Consultation des dépenses avec filtres Tout / Payées / À payer.
+- Ajout, modification, suppression avec confirmation et suivi payé / à payer.
 - Ajout d'une dépense et bascule du statut payé / à payer.
 - Catalogue de catégories commun, en lecture seule côté utilisateur.
 - Invalidation du cache après ajout ou règlement d'une dépense.

@@ -123,3 +123,12 @@ Une fonctionnalité est terminée si elle est spécifiée, implémentée, sécur
 
 ## 14. Historique du dépôt
 Le dépôt cible était vide au moment de son initialisation. Le commit initial est strictement documentaire et technique; aucun développement fonctionnel ne doit être réalisé sur main. La branche develop est la branche de travail prévue.
+
+
+## 15. Avancement du jalon mobile — 9 décembre 2026
+- M0 — cadrage : cahier des charges et principes d'architecture documentés.
+- M2 — socle : application Expo, navigation, thème, client API, stockage sécurisé et CI créés.
+- M3 — parcours P0 amorcé : inscription, connexion, récupération du mot de passe, tableau de bord, consultation et modification du mariage, gestion CRUD des dépenses et statut payé/non payé.
+- Contrôles CI réussis sur la branche `feature/mobile-foundation` : compatibilité Expo, TypeScript, ESLint et export du bundle Android.
+- Restent à réaliser avant une version candidate : tests fonctionnels sur appareil Android réel, vérification des parcours de bout en bout, pages légales mobiles, configuration du projet EAS avec le compte du propriétaire, compilation APK/AAB et revue finale.
+- Le statut « prêt pour publication Play Store » n'est pas attribué à ce jalon.

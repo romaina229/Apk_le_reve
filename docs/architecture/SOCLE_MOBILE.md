@@ -48,9 +48,10 @@ Chaque écran connecté doit traiter explicitement chargement, absence de donné
 
 
 ## Fonctionnalités intégrées dans le premier jalon
-- Connexion et restauration de session.
+- Inscription, connexion et restauration de session.
 - Récupération du mot de passe en trois étapes (demande, vérification, nouveau mot de passe).
-- Tableau de bord et dépenses : consultation, filtres, ajout et bascule payé / à payer.
+- Tableau de bord et dépenses : consultation, filtres, ajout, modification, suppression et bascule payé / à payer.
+- Gestion des informations du mariage : noms, date et budget.
 - Catégories chargées depuis le catalogue partagé; l'application mobile ne propose aucune création ni modification de catégorie.
 - Le cache des dépenses et du tableau de bord est invalidé après une mutation réussie.
 
