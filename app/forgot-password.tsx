@@ -114,7 +114,7 @@ export default function ForgotPasswordScreen() {
           </Pressable>
           <Text style={styles.kicker}>SÉCURITÉ DU COMPTE</Text>
           <Text style={styles.title}>Mot de passe oublié ?</Text>
-          <Text style={styles.subtitle}>Suivez les étapes pour retrouver l'accès à votre espace Le Rêve.</Text>
+          <Text style={styles.subtitle}>Suivez les étapes pour retrouver l&apos;accès à votre espace Le Rêve.</Text>
 
           <View style={styles.steps}>
             {(["email", "code", "password"] as const).map((item, index) => (
