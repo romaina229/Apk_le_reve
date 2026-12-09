@@ -1,0 +1,6 @@
+{
+  "expo":{"name":"Le Rêve","slug":"le-reve-mobile","scheme":"lereve","version":"1.0.0","orientation":"portrait","userInterfaceStyle":"light","newArchEnabled":true,"experiments":{"typedRoutes":true},
+    "android":{"package":"com.shalomdigitalsolutions.lereve","versionCode":1,"adaptiveIcon":{"backgroundColor":"#FFF8F2"}},
+    "plugins":["expo-router",["expo-secure-store",{"configureAndroidBackup":true}],"expo-splash-screen","expo-font"]
+  }
+}
