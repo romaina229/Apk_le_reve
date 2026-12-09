@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "@/contexts/AuthContext";
+import { getAuthErrorMessage } from "@/services/auth/auth-service";
 import { colors, radius, spacing } from "@/theme";
 
 export default function LoginScreen() {
@@ -23,8 +24,7 @@ export default function LoginScreen() {
       await signIn(identifier, password);
       router.replace("/dashboard");
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Connexion impossible. Vérifiez vos identifiants.";
-      setError(message);
+      setError(getAuthErrorMessage(err));
     } finally {
       setLoading(false);
     }
