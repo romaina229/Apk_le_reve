@@ -1,4 +1,4 @@
-import axios from "axios";
+import { isAxiosError } from "axios";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
@@ -19,7 +19,7 @@ import { colors, radius, spacing } from "@/theme";
 type Step = "email" | "code" | "password";
 
 function apiMessage(error: unknown): string {
-  if (axios.isAxiosError<{ message?: string }>(error)) {
+  if (isAxiosError<{ message?: string }>(error)) {
     return error.response?.data?.message || "Une erreur réseau est survenue. Réessayez.";
   }
   return error instanceof Error ? error.message : "Une erreur inattendue est survenue.";
