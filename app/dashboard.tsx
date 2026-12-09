@@ -116,6 +116,14 @@ export default function DashboardScreen() {
               <Metric label="À payer" value={money(stats?.unpaid_total ?? 0)} detail={`${stats?.unpaid_items ?? 0} en attente`} />
             </View>
 
+            <Pressable accessibilityRole="button" onPress={() => router.push("/wedding")} style={styles.expensesAction}>
+              <View style={styles.expensesActionText}>
+                <Text style={styles.expensesActionTitle}>Informations du mariage</Text>
+                <Text style={styles.expensesActionSubtitle}>Modifier les noms, la date et le budget</Text>
+              </View>
+              <Text style={styles.expensesArrow}>›</Text>
+            </Pressable>
+
             <Pressable accessibilityRole="button" onPress={() => router.push("/expenses")} style={styles.expensesAction}>
               <View style={styles.expensesActionText}>
                 <Text style={styles.expensesActionTitle}>Gérer mes dépenses</Text>
