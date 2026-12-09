@@ -1,4 +1,4 @@
-import axios from "axios";
+import { isAxiosError } from "axios";
 import { router } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput } from "react-native";
@@ -7,7 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { colors, radius, spacing } from "@/theme";
 
 function errorMessage(error: unknown): string {
-  if (axios.isAxiosError<{ message?: string }>(error)) return error.response?.data?.message || "Inscription impossible. Réessayez.";
+  if (isAxiosError<{ message?: string }>(error)) return error.response?.data?.message || "Inscription impossible. Réessayez.";
   return error instanceof Error ? error.message : "Une erreur inattendue est survenue.";
 }
 
