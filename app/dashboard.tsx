@@ -43,7 +43,7 @@ function money(value: number): string {
 export default function DashboardScreen() {
   const { user, signOut, isLoading: isAuthLoading, isAuthenticated } = useAuth();
   const [signingOut, setSigningOut] = useState(false);
-  const dashboard = useQuery({ queryKey: ["dashboard"], queryFn: loadDashboard });
+  const dashboard = useQuery({ queryKey: ["dashboard"], queryFn: loadDashboard, enabled: isAuthenticated });
 
   async function handleSignOut() {
     setSigningOut(true);
