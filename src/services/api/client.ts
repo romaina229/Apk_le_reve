@@ -1,5 +1,6 @@
 import axios from "axios";
 import { env } from "@/config/env";
+import { notifyUnauthorized } from "@/services/auth/session-events";
 import { tokenStorage } from "@/services/auth/token-storage";
 
 export const apiClient = axios.create({
@@ -13,3 +14,14 @@ apiClient.interceptors.request.use(async (config) => {
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error: unknown) => {
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      void tokenStorage.clear();
+      notifyUnauthorized();
+    }
+    return Promise.reject(error);
+  },
+);
