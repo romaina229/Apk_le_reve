@@ -45,6 +45,7 @@ interface CreateExpenseInput {
   unit_price: number;
   frequency: number;
   paid: boolean;
+  payment_date?: string | null;
   notes?: string | null;
 }
 
@@ -145,6 +146,7 @@ export default function ExpensesScreen() {
         queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
       ]);
     },
+    onError: (error: Error) => Alert.alert("Suppression impossible", error.message),
   });
 
   const toggleMutation = useMutation({
@@ -155,6 +157,7 @@ export default function ExpensesScreen() {
         queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
       ]);
     },
+    onError: (error: Error) => Alert.alert("Mise à jour impossible", error.message),
   });
 
   const categories = categoriesQuery.data ?? [];
