@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Modal,
   Pressable,
   RefreshControl,
@@ -44,6 +45,7 @@ interface CreateExpenseInput {
   unit_price: number;
   frequency: number;
   paid: boolean;
+  notes?: string | null;
 }
 
 async function loadExpenses(): Promise<Expense[]> {
@@ -63,6 +65,16 @@ async function createExpense(payload: CreateExpenseInput): Promise<void> {
   if (!data.success) throw new Error(data.message || "Création impossible.");
 }
 
+async function updateExpense(input: { id: number; payload: CreateExpenseInput }): Promise<void> {
+  const { data } = await apiClient.put(`/expenses/${input.id}`, input.payload);
+  if (!data.success) throw new Error(data.message || "Modification impossible.");
+}
+
+async function deleteExpense(id: number): Promise<void> {
+  const { data } = await apiClient.delete(`/expenses/${id}`);
+  if (!data.success) throw new Error(data.message || "Suppression impossible.");
+}
+
 async function toggleExpense(id: number): Promise<void> {
   const { data } = await apiClient.patch(`/expenses/${id}/toggle-paid`);
   if (!data.success) throw new Error(data.message || "Mise à jour impossible.");
@@ -79,6 +91,8 @@ export default function ExpensesScreen() {
   const [filter, setFilter] = useState<"all" | "paid" | "unpaid">("all");
   const [modalVisible, setModalVisible] = useState(false);
   const [categoryId, setCategoryId] = useState<number | null>(null);
+  const [selectedExpense, setSelectedExpense] = useState<Expense | null>(null);
+  const [notes, setNotes] = useState("");
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [unitPrice, setUnitPrice] = useState("");
@@ -93,13 +107,44 @@ export default function ExpensesScreen() {
         queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
       ]);
       setModalVisible(false);
+      setSelectedExpense(null);
       setName("");
+      setNotes("");
       setQuantity("1");
       setUnitPrice("");
       setFrequency("1");
       setFormError(null);
     },
     onError: (error: Error) => setFormError(error.message),
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: updateExpense,
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["expenses"] }),
+        queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+      ]);
+      setModalVisible(false);
+      setSelectedExpense(null);
+      setName("");
+      setNotes("");
+      setQuantity("1");
+      setUnitPrice("");
+      setFrequency("1");
+      setFormError(null);
+    },
+    onError: (error: Error) => setFormError(error.message),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteExpense,
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["expenses"] }),
+        queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+      ]);
+    },
   });
 
   const toggleMutation = useMutation({
@@ -121,6 +166,37 @@ export default function ExpensesScreen() {
   const total = expenses.reduce((sum, expense) => sum + Number(expense.total_amount || 0), 0);
   const paid = expenses.filter((expense) => expense.paid).reduce((sum, expense) => sum + Number(expense.total_amount || 0), 0);
 
+  function openCreateModal() {
+    setSelectedExpense(null);
+    setCategoryId(categories[0]?.id ?? null);
+    setName("");
+    setNotes("");
+    setQuantity("1");
+    setUnitPrice("");
+    setFrequency("1");
+    setFormError(null);
+    setModalVisible(true);
+  }
+
+  function openEditModal(expense: Expense) {
+    setSelectedExpense(expense);
+    setCategoryId(expense.category_id);
+    setName(expense.name);
+    setNotes(expense.notes || "");
+    setQuantity(String(expense.quantity));
+    setUnitPrice(String(expense.unit_price));
+    setFrequency(String(expense.frequency));
+    setFormError(null);
+    setModalVisible(true);
+  }
+
+  function confirmDelete(expense: Expense) {
+    Alert.alert("Supprimer cette dépense ?", `« ${expense.name} » sera supprimée de votre budget.`, [
+      { text: "Annuler", style: "cancel" },
+      { text: "Supprimer", style: "destructive", onPress: () => deleteMutation.mutate(expense.id) },
+    ]);
+  }
+
   function submitExpense() {
     const parsedQuantity = Number(quantity);
     const parsedPrice = Number(unitPrice.replace(",", "."));
@@ -131,14 +207,18 @@ export default function ExpensesScreen() {
     if (!Number.isFinite(parsedPrice) || parsedPrice < 0) return setFormError("Saisissez un prix unitaire valide.");
     if (!Number.isInteger(parsedFrequency) || parsedFrequency < 1) return setFormError("La fréquence doit être un entier positif.");
     setFormError(null);
-    createMutation.mutate({
+    const payload = {
       category_id: categoryId,
       name: name.trim(),
       quantity: parsedQuantity,
       unit_price: parsedPrice,
       frequency: parsedFrequency,
-      paid: false,
-    });
+      paid: selectedExpense?.paid ?? false,
+      payment_date: selectedExpense?.payment_date ?? null,
+      notes: notes.trim() || null,
+    };
+    if (selectedExpense) updateMutation.mutate({ id: selectedExpense.id, payload });
+    else createMutation.mutate(payload);
   }
 
   return (
@@ -179,11 +259,7 @@ export default function ExpensesScreen() {
 
         <View style={styles.listHeader}>
           <Text style={styles.sectionTitle}>Liste des postes</Text>
-          <Pressable accessibilityRole="button" onPress={() => {
-            setCategoryId(categories[0]?.id ?? null);
-            setFormError(null);
-            setModalVisible(true);
-          }} style={styles.addButton}>
+          <Pressable accessibilityRole="button" onPress={openCreateModal} style={styles.addButton}>
             <Text style={styles.addButtonText}>＋ Ajouter</Text>
           </Pressable>
         </View>
@@ -227,6 +303,13 @@ export default function ExpensesScreen() {
                 </View>
                 <View style={styles.expenseBottom}>
                   <Text style={styles.expenseMeta}>{expense.quantity} × {formatMoney(Number(expense.unit_price))}{expense.frequency > 1 ? ` · ${expense.frequency} fois` : ""}</Text>
+                  <View style={styles.expenseActions}>
+                  <Pressable accessibilityRole="button" onPress={() => openEditModal(expense)} style={styles.editButton}>
+                    <Text style={styles.editButtonText}>Modifier</Text>
+                  </Pressable>
+                  <Pressable accessibilityRole="button" onPress={() => confirmDelete(expense)} style={styles.deleteButton}>
+                    <Text style={styles.deleteButtonText}>Supprimer</Text>
+                  </Pressable>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={expense.paid ? `Marquer ${expense.name} comme non payée` : `Marquer ${expense.name} comme payée`}
@@ -238,6 +321,7 @@ export default function ExpensesScreen() {
                       {expense.paid ? "Payée ✓" : "À payer"}
                     </Text>
                   </Pressable>
+                  </View>
                 </View>
               </View>
             ))}
@@ -252,7 +336,7 @@ export default function ExpensesScreen() {
             <View style={styles.modalHeader}>
               <View>
                 <Text style={styles.kicker}>NOUVEAU POSTE</Text>
-                <Text style={styles.modalTitle}>Ajouter une dépense</Text>
+                <Text style={styles.modalTitle}>{selectedExpense ? "Modifier la dépense" : "Ajouter une dépense"}</Text>
               </View>
               <Pressable accessibilityRole="button" onPress={() => setModalVisible(false)} style={styles.closeButton}>
                 <Text style={styles.closeText}>×</Text>
@@ -288,11 +372,13 @@ export default function ExpensesScreen() {
 
             <Text style={styles.fieldLabel}>Nombre de fois (fréquence)</Text>
             <TextInput value={frequency} onChangeText={setFrequency} keyboardType="number-pad" style={styles.input} />
+            <Text style={styles.fieldLabel}>Notes (facultatif)</Text>
+            <TextInput value={notes} onChangeText={setNotes} placeholder="Précisions sur cette dépense" placeholderTextColor={colors.subtle} style={[styles.input, styles.notesInput]} multiline maxLength={500} />
             <Text style={styles.calculation}>Total estimé : {formatMoney((Number(quantity) || 0) * (Number(unitPrice.replace(",", ".")) || 0) * (Number(frequency) || 0))}</Text>
 
             {formError ? <Text accessibilityRole="alert" style={styles.formError}>{formError}</Text> : null}
-            <Pressable accessibilityRole="button" disabled={createMutation.isPending || categories.length === 0} onPress={submitExpense} style={[styles.submitButton, createMutation.isPending && styles.disabled]}>
-              {createMutation.isPending ? <ActivityIndicator color={colors.white} /> : <Text style={styles.submitText}>Enregistrer la dépense</Text>}
+            <Pressable accessibilityRole="button" disabled={createMutation.isPending || updateMutation.isPending || categories.length === 0} onPress={submitExpense} style={[styles.submitButton, createMutation.isPending && styles.disabled]}>
+              {createMutation.isPending || updateMutation.isPending ? <ActivityIndicator color={colors.white} /> : <Text style={styles.submitText}>{selectedExpense ? "Enregistrer les modifications" : "Enregistrer la dépense"}</Text>}
             </Pressable>
             <Text style={styles.modalNote}>Les catégories sont communes à tous les utilisateurs et gérées par l'administration. Vous pouvez sélectionner une catégorie, mais pas en créer une.</Text>
           </ScrollView>
@@ -342,6 +428,11 @@ const styles = StyleSheet.create({
   expenseAmount: { color: colors.text, fontSize: 12, fontWeight: "800", marginLeft: 8 },
   expenseBottom: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 13, paddingTop: 11, borderTopWidth: 1, borderTopColor: colors.border },
   expenseMeta: { color: colors.subtle, fontSize: 10, flex: 1 },
+  expenseActions: { flexDirection: "row", alignItems: "center", gap: 6 },
+  editButton: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingVertical: 7, paddingHorizontal: 9 },
+  editButtonText: { color: colors.primary, fontSize: 9, fontWeight: "700" },
+  deleteButton: { borderWidth: 1, borderColor: "#F0D5D5", borderRadius: radius.pill, paddingVertical: 7, paddingHorizontal: 9 },
+  deleteButtonText: { color: colors.danger, fontSize: 9, fontWeight: "700" },
   statusChip: { borderRadius: radius.pill, paddingVertical: 7, paddingHorizontal: 11 },
   statusPaid: { backgroundColor: "#E7F4EC" },
   statusUnpaid: { backgroundColor: "#FFF1DF" },
@@ -364,6 +455,7 @@ const styles = StyleSheet.create({
   input: { minHeight: 50, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, paddingHorizontal: 14, color: colors.text, fontSize: 14 },
   fieldsRow: { flexDirection: "row", gap: 12 },
   fieldHalf: { flex: 1 },
+  notesInput: { minHeight: 84, paddingTop: 12, textAlignVertical: "top" },
   calculation: { color: colors.primary, fontSize: 13, fontWeight: "800", marginTop: 18 },
   formError: { color: colors.danger, fontSize: 12, marginTop: 14 },
   submitButton: { minHeight: 54, backgroundColor: colors.primary, borderRadius: radius.lg, alignItems: "center", justifyContent: "center", marginTop: 22 },
