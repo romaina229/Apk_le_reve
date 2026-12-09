@@ -48,6 +48,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const signOut = useCallback(async () => {
     try {
       await authService.logout();
+    } catch {
+      // La fermeture locale doit rester possible même sans réseau.
     } finally {
       await tokenStorage.clear();
       setUser(null);
