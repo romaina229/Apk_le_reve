@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { router } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -41,7 +41,7 @@ function money(value: number): string {
 }
 
 export default function DashboardScreen() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, isLoading: isAuthLoading, isAuthenticated } = useAuth();
   const [signingOut, setSigningOut] = useState(false);
   const dashboard = useQuery({ queryKey: ["dashboard"], queryFn: loadDashboard });
 
@@ -54,6 +54,9 @@ export default function DashboardScreen() {
       setSigningOut(false);
     }
   }
+
+  if (isAuthLoading) return <SafeAreaView style={styles.safe}><View style={styles.center}><ActivityIndicator size="large" color={colors.primary} /></View></SafeAreaView>;
+  if (!isAuthenticated) return <Redirect href="/welcome" />;
 
   const stats = dashboard.data?.stats;
   const wedding = dashboard.data?.wedding;
