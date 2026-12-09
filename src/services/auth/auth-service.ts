@@ -1,3 +1,4 @@
+import axios from "axios";
 import { apiClient } from "@/services/api/client";
 import { tokenStorage } from "@/services/auth/token-storage";
 
@@ -15,6 +16,13 @@ export interface AuthUser {
 
 interface LoginResponse { success: boolean; message: string; token: string; user: AuthUser; }
 interface MeResponse { success: boolean; user: AuthUser & { wedding_date?: unknown; unread_notifs?: number }; }
+
+export function getAuthErrorMessage(error: unknown): string {
+  if (axios.isAxiosError<{ message?: string }>(error)) {
+    return error.response?.data?.message ?? "Connexion impossible. Vérifiez vos identifiants et votre connexion.";
+  }
+  return error instanceof Error ? error.message : "Une erreur inattendue est survenue.";
+}
 
 export const authService = {
   async login(identifier: string, password: string): Promise<AuthUser> {
