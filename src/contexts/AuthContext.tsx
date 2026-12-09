@@ -1,5 +1,6 @@
 import { createContext, PropsWithChildren, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { authService, AuthUser } from "@/services/auth/auth-service";
+import { subscribeToUnauthorized } from "@/services/auth/session-events";
 import { tokenStorage } from "@/services/auth/token-storage";
 
 interface AuthContextValue {
@@ -15,6 +16,8 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: PropsWithChildren) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => subscribeToUnauthorized(() => setUser(null)), []);
 
   useEffect(() => {
     let active = true;
@@ -37,7 +40,6 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   const signIn = useCallback(async (identifier: string, password: string) => {
     const currentUser = await authService.login(identifier, password);
-    // Le service login retourne l'utilisateur après que le jeton a été stocké.
     setUser(currentUser);
   }, []);
 
