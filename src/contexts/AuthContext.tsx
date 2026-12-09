@@ -1,5 +1,7 @@
-import { createContext, PropsWithChildren, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { authService, AuthUser } from "@/services/auth/auth-service";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import type { PropsWithChildren } from "react";
+import { authService } from "@/services/auth/auth-service";
+import type { AuthUser } from "@/services/auth/auth-service";
 import { subscribeToUnauthorized } from "@/services/auth/session-events";
 import { tokenStorage } from "@/services/auth/token-storage";
 
