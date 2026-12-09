@@ -3,8 +3,6 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { apiClient } from "@/services/api/client";
-import { tokenStorage } from "@/services/auth/token-storage";
 import { useAuth } from "@/contexts/AuthContext";
 import { colors, radius, spacing } from "@/theme";
 
@@ -14,7 +12,7 @@ function errorMessage(error: unknown): string {
 }
 
 export default function RegisterScreen() {
-  const { signIn } = useAuth();
+  const { signUp } = useAuth();
   const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -31,19 +29,15 @@ export default function RegisterScreen() {
     setLoading(true);
     setError(null);
     try {
-      const { data } = await apiClient.post("/auth/register", {
+      await signUp({
         username: username.trim(),
         email: email.trim(),
         full_name: fullName.trim() || null,
         password,
         password_confirmation: confirmation,
       });
-      if (!data.success || !data.token) throw new Error(data.message || "Réponse d'inscription invalide.");
-      await tokenStorage.set(data.token);
-      await signIn(username.trim(), password);
       router.replace("/dashboard");
     } catch (err) {
-      await tokenStorage.clear().catch(() => undefined);
       setError(errorMessage(err));
     } finally {
       setLoading(false);
