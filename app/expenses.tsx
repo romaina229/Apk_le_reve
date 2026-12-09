@@ -348,7 +348,7 @@ export default function ExpensesScreen() {
 
             <Text style={styles.fieldLabel}>Catégorie</Text>
             {categories.length === 0 ? (
-              <Text style={styles.muted}>Aucune catégorie n'est disponible. Contactez l'administration de Le Rêve.</Text>
+              <Text style={styles.muted}>Aucune catégorie n&apos;est disponible. Contactez l'administration de Le Rêve.</Text>
             ) : (
               <View style={styles.categoryChoices}>
                 {categories.map((category) => (
@@ -383,7 +383,7 @@ export default function ExpensesScreen() {
             <Pressable accessibilityRole="button" disabled={createMutation.isPending || updateMutation.isPending || categories.length === 0} onPress={submitExpense} style={[styles.submitButton, createMutation.isPending && styles.disabled]}>
               {createMutation.isPending || updateMutation.isPending ? <ActivityIndicator color={colors.white} /> : <Text style={styles.submitText}>{selectedExpense ? "Enregistrer les modifications" : "Enregistrer la dépense"}</Text>}
             </Pressable>
-            <Text style={styles.modalNote}>Les catégories sont communes à tous les utilisateurs et gérées par l'administration. Vous pouvez sélectionner une catégorie, mais pas en créer une.</Text>
+            <Text style={styles.modalNote}>Les catégories sont communes à tous les utilisateurs et gérées par l&apos;administration. Vous pouvez sélectionner une catégorie, mais pas en créer une.</Text>
           </ScrollView>
         </SafeAreaView>
       </Modal>
