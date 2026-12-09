@@ -1,10 +1,10 @@
 import axios from "axios";
-import { env } from "@/config/env";
+import { assertApiConfigured } from "@/config/env";
 import { notifyUnauthorized } from "@/services/auth/session-events";
 import { tokenStorage } from "@/services/auth/token-storage";
 
 export const apiClient = axios.create({
-  baseURL: env.apiUrl || undefined,
+  baseURL: assertApiConfigured(),
   timeout: 15_000,
   headers: { Accept: "application/json", "Content-Type": "application/json" },
 });
