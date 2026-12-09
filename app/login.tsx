@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "@/contexts/AuthContext";
 import { getAuthErrorMessage } from "@/services/auth/auth-service";
@@ -39,7 +39,7 @@ export default function LoginScreen() {
           </Pressable>
           <Text style={styles.kicker}>VOTRE ESPACE PERSONNEL</Text>
           <Text style={styles.title}>Heureux de vous retrouver.</Text>
-          <Text style={styles.subtitle}>Connectez-vous pour retrouver l'organisation de votre mariage.</Text>
+          <Text style={styles.subtitle}>Connectez-vous pour retrouver l&apos;organisation de votre mariage.</Text>
 
           <Text style={styles.label}>Identifiant ou adresse e-mail</Text>
           <TextInput
@@ -87,7 +87,7 @@ export default function LoginScreen() {
           </Pressable>
 
           <Text style={styles.footnote}>
-            Vos identifiants sont transmis à l'API sécurisée. Le jeton de session est conservé dans le stockage sécurisé de l'appareil.
+            Vos identifiants sont transmis à l&apos;API sécurisée. Le jeton de session est conservé dans le stockage sécurisé de l&apos;appareil.
           </Text>
         </ScrollView>
       </KeyboardAvoidingView>
