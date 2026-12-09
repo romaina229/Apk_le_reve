@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { apiClient } from "@/services/api/client";
@@ -29,6 +29,7 @@ async function getWedding(): Promise<Wedding | null> {
   if (!data.success) throw new Error("Impossible de récupérer les informations du mariage.");
   return data.data;
 }
+
 async function saveWedding(payload: WeddingPayload): Promise<Wedding> {
   const { data } = await apiClient.post<ApiResult<Wedding>>("/wedding", payload);
   if (!data.success || !data.data) throw new Error(data.message || "Enregistrement impossible.");
@@ -36,34 +37,53 @@ async function saveWedding(payload: WeddingPayload): Promise<Wedding> {
 }
 
 export default function WeddingScreen() {
-  const queryClient = useQueryClient();
   const query = useQuery({ queryKey: ["wedding"], queryFn: getWedding });
-  const [partnerOne, setPartnerOne] = useState("");
-  const [partnerTwo, setPartnerTwo] = useState("");
-  const [date, setDate] = useState("");
-  const [budget, setBudget] = useState("");
+
+  return (
+    <SafeAreaView style={styles.safe}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.back}>
+          <Text style={styles.backText}>‹  Retour au tableau de bord</Text>
+        </Pressable>
+        <Text style={styles.kicker}>VOTRE HISTOIRE</Text>
+        <Text style={styles.title}>Informations du mariage</Text>
+        <Text style={styles.subtitle}>Renseignez les informations principales. Elles seront accessibles depuis votre espace web et mobile.</Text>
+
+        {query.isLoading ? (
+          <View style={styles.loading}><ActivityIndicator size="large" color={colors.primary} /><Text style={styles.helper}>Chargement…</Text></View>
+        ) : query.isError ? (
+          <View style={styles.card}>
+            <Text style={styles.error}>{query.error instanceof Error ? query.error.message : "Erreur de chargement."}</Text>
+            <Pressable onPress={() => void query.refetch()} style={styles.retry}><Text style={styles.buttonText}>Réessayer</Text></Pressable>
+          </View>
+        ) : (
+          <WeddingForm key={query.data?.id ?? "new-wedding"} wedding={query.data ?? null} />
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+function WeddingForm({ wedding }: { wedding: Wedding | null }) {
+  const queryClient = useQueryClient();
+  const [partnerOne, setPartnerOne] = useState(wedding?.fiance_nom_complet ?? "");
+  const [partnerTwo, setPartnerTwo] = useState(wedding?.fiancee_nom_complet ?? "");
+  const [date, setDate] = useState(wedding?.wedding_date ?? "");
+  const [budget, setBudget] = useState(String(wedding?.budget_total ?? 0));
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!query.data) return;
-    setPartnerOne(query.data.fiance_nom_complet || "");
-    setPartnerTwo(query.data.fiancee_nom_complet || "");
-    setDate(query.data.wedding_date || "");
-    setBudget(String(query.data.budget_total || 0));
-  }, [query.data]);
-
   const mutation = useMutation({
     mutationFn: saveWedding,
-    onSuccess: async (wedding) => {
+    onSuccess: async (savedWedding) => {
       await queryClient.invalidateQueries({ queryKey: ["wedding"] });
       await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       setNotice("Les informations du mariage ont été enregistrées.");
       setError(null);
-      setPartnerOne(wedding.fiance_nom_complet || "");
-      setPartnerTwo(wedding.fiancee_nom_complet || "");
-      setDate(wedding.wedding_date);
-      setBudget(String(wedding.budget_total));
+      setPartnerOne(savedWedding.fiance_nom_complet || "");
+      setPartnerTwo(savedWedding.fiancee_nom_complet || "");
+      setDate(savedWedding.wedding_date);
+      setBudget(String(savedWedding.budget_total));
     },
     onError: (err: Error) => { setError(err.message); setNotice(null); },
   });
@@ -90,54 +110,36 @@ export default function WeddingScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.back}>
-          <Text style={styles.backText}>‹  Retour au tableau de bord</Text>
+    <>
+      {wedding ? (
+        <View style={styles.countdown}>
+          <Text style={styles.countdownLabel}>{wedding.is_past ? "DATE DU MARIAGE PASSÉE" : "COMPTE À REBOURS"}</Text>
+          <Text style={styles.countdownValue}>{wedding.is_past ? `J+${wedding.days_since}` : `J-${wedding.days_until}`}</Text>
+          <Text style={styles.countdownDate}>{wedding.wedding_date}</Text>
+        </View>
+      ) : (
+        <View style={styles.infoCard}>
+          <Text style={styles.infoText}>Votre date n&apos;est pas encore enregistrée. Complétez les champs ci-dessous pour créer votre espace mariage.</Text>
+        </View>
+      )}
+
+      <View style={styles.card}>
+        <Text style={styles.label}>Nom complet du futur marié</Text>
+        <TextInput value={partnerOne} onChangeText={setPartnerOne} autoCapitalize="words" placeholder="Nom et prénoms" placeholderTextColor={colors.subtle} style={styles.input} />
+        <Text style={styles.label}>Nom complet de la future mariée</Text>
+        <TextInput value={partnerTwo} onChangeText={setPartnerTwo} autoCapitalize="words" placeholder="Nom et prénoms" placeholderTextColor={colors.subtle} style={styles.input} />
+        <Text style={styles.label}>Date du mariage</Text>
+        <TextInput value={date} onChangeText={setDate} placeholder="AAAA-MM-JJ" placeholderTextColor={colors.subtle} style={styles.input} autoCapitalize="none" />
+        <Text style={styles.helper}>Format attendu : 2027-08-21</Text>
+        <Text style={styles.label}>Budget global prévu (FCFA)</Text>
+        <TextInput value={budget} onChangeText={setBudget} keyboardType="decimal-pad" placeholder="0" placeholderTextColor={colors.subtle} style={styles.input} />
+        {notice ? <Text style={styles.notice}>{notice}</Text> : null}
+        {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+        <Pressable accessibilityRole="button" disabled={mutation.isPending} onPress={submit} style={[styles.submit, mutation.isPending && styles.disabled]}>
+          {mutation.isPending ? <ActivityIndicator color={colors.white} /> : <Text style={styles.buttonText}>Enregistrer les informations</Text>}
         </Pressable>
-        <Text style={styles.kicker}>VOTRE HISTOIRE</Text>
-        <Text style={styles.title}>Informations du mariage</Text>
-        <Text style={styles.subtitle}>Renseignez les informations principales. Elles seront accessibles depuis votre espace web et mobile.</Text>
-
-        {query.isLoading ? (
-          <View style={styles.loading}><ActivityIndicator size="large" color={colors.primary} /><Text style={styles.helper}>Chargement…</Text></View>
-        ) : query.isError ? (
-          <View style={styles.card}>
-            <Text style={styles.error}>{query.error instanceof Error ? query.error.message : "Erreur de chargement."}</Text>
-            <Pressable onPress={() => void query.refetch()} style={styles.retry}><Text style={styles.buttonText}>Réessayer</Text></Pressable>
-          </View>
-        ) : (
-          <>
-            {query.data ? (
-              <View style={styles.countdown}>
-                <Text style={styles.countdownLabel}>{query.data.is_past ? "DATE DU MARIAGE PASSÉE" : "COMPTE À REBOURS"}</Text>
-                <Text style={styles.countdownValue}>{query.data.is_past ? `J+${query.data.days_since}` : `J-${query.data.days_until}`}</Text>
-                <Text style={styles.countdownDate}>{query.data.wedding_date}</Text>
-              </View>
-            ) : (
-              <View style={styles.infoCard}><Text style={styles.infoText}>Votre date n'est pas encore enregistrée. Complétez les champs ci-dessous pour créer votre espace mariage.</Text></View>
-            )}
-
-            <View style={styles.card}>
-              <Text style={styles.label}>Nom complet du futur marié</Text>
-              <TextInput value={partnerOne} onChangeText={setPartnerOne} autoCapitalize="words" placeholder="Nom et prénoms" placeholderTextColor={colors.subtle} style={styles.input} />
-              <Text style={styles.label}>Nom complet de la future mariée</Text>
-              <TextInput value={partnerTwo} onChangeText={setPartnerTwo} autoCapitalize="words" placeholder="Nom et prénoms" placeholderTextColor={colors.subtle} style={styles.input} />
-              <Text style={styles.label}>Date du mariage</Text>
-              <TextInput value={date} onChangeText={setDate} placeholder="AAAA-MM-JJ" placeholderTextColor={colors.subtle} style={styles.input} autoCapitalize="none" />
-              <Text style={styles.helper}>Format attendu : 2027-08-21</Text>
-              <Text style={styles.label}>Budget global prévu (FCFA)</Text>
-              <TextInput value={budget} onChangeText={setBudget} keyboardType="decimal-pad" placeholder="0" placeholderTextColor={colors.subtle} style={styles.input} />
-              {notice ? <Text style={styles.notice}>{notice}</Text> : null}
-              {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-              <Pressable accessibilityRole="button" disabled={mutation.isPending} onPress={submit} style={[styles.submit, mutation.isPending && styles.disabled]}>
-                {mutation.isPending ? <ActivityIndicator color={colors.white} /> : <Text style={styles.buttonText}>Enregistrer les informations</Text>}
-              </Pressable>
-            </View>
-          </>
-        )}
-      </ScrollView>
-    </SafeAreaView>
+      </View>
+    </>
   );
 }
 
