@@ -1,7 +1,7 @@
 import axios from "axios";
 import { router } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "@/contexts/AuthContext";
 import { colors, radius, spacing } from "@/theme";
@@ -57,7 +57,7 @@ export default function RegisterScreen() {
 
           <Text style={styles.label}>Nom complet (facultatif)</Text>
           <TextInput value={fullName} onChangeText={setFullName} autoCapitalize="words" placeholder="Votre nom complet" placeholderTextColor={colors.subtle} style={styles.input} />
-          <Text style={styles.label}>Nom d'utilisateur</Text>
+          <Text style={styles.label}>Nom d&apos;utilisateur</Text>
           <TextInput value={username} onChangeText={setUsername} autoCapitalize="none" autoCorrect={false} placeholder="3 caractères minimum" placeholderTextColor={colors.subtle} style={styles.input} />
           <Text style={styles.label}>Adresse e-mail</Text>
           <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" placeholder="nom@exemple.com" placeholderTextColor={colors.subtle} style={styles.input} />
