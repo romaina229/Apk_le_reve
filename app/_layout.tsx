@@ -3,6 +3,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { AuthProvider } from "@/contexts/AuthContext";
 import { colors } from "@/theme";
 
 export default function RootLayout() {
@@ -13,12 +14,14 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
-        <StatusBar style="dark" backgroundColor={colors.background} />
-        <Stack screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
-          animation: "fade",
-        }} />
+        <AuthProvider>
+          <StatusBar style="dark" backgroundColor={colors.background} />
+          <Stack screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
+            animation: "fade",
+          }} />
+        </AuthProvider>
       </QueryClientProvider>
     </SafeAreaProvider>
   );
