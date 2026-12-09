@@ -161,7 +161,7 @@ export default function ExpensesScreen() {
   });
 
   const categories = categoriesQuery.data ?? [];
-  const expenses = expensesQuery.data ?? [];
+  const expenses = useMemo(() => expensesQuery.data ?? [], [expensesQuery.data]);
   const visibleExpenses = useMemo(
     () => expenses.filter((expense) => filter === "all" || (filter === "paid" ? expense.paid : !expense.paid)),
     [expenses, filter],
