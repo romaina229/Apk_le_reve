@@ -18,6 +18,9 @@ export default function WelcomeScreen() {
             style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}>
             <Text style={styles.buttonText}>Se connecter</Text>
           </Pressable>
+          <Pressable accessibilityRole="button" onPress={() => router.push("/register")} style={styles.secondaryButton}>
+            <Text style={styles.secondaryText}>Créer un compte</Text>
+          </Pressable>
           <Text style={styles.footnote}>Le Rêve · Une solution Shalom Digital Solutions</Text>
         </View>
       </View>
@@ -39,5 +42,7 @@ const styles = StyleSheet.create({
     alignItems: "center", justifyContent: "center" },
   buttonPressed: { opacity: 0.86, transform: [{ scale: 0.99 }] },
   buttonText: { color: colors.white, fontSize: 16, fontWeight: "700" },
+  secondaryButton: { minHeight: 52, borderWidth: 1, borderColor: colors.primary, borderRadius: radius.lg, alignItems: "center", justifyContent: "center", marginTop: 12 },
+  secondaryText: { color: colors.primary, fontSize: 15, fontWeight: "700" },
   footnote: { textAlign: "center", color: colors.subtle, fontSize: 11, marginTop: 20 },
 });
