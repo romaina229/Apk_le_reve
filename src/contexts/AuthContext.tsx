@@ -10,6 +10,7 @@ interface AuthContextValue {
   isLoading: boolean;
   isAuthenticated: boolean;
   signIn: (identifier: string, password: string) => Promise<void>;
+  signUp: (payload: { username: string; email: string; full_name: string | null; password: string; password_confirmation: string }) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -45,6 +46,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
     setUser(currentUser);
   }, []);
 
+  const signUp = useCallback(async (payload: { username: string; email: string; full_name: string | null; password: string; password_confirmation: string }) => {
+    const currentUser = await authService.register(payload);
+    setUser(currentUser);
+  }, []);
+
   const signOut = useCallback(async () => {
     try {
       await authService.logout();
@@ -57,8 +63,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, []);
 
   const value = useMemo<AuthContextValue>(() => ({
-    user, isLoading, isAuthenticated: Boolean(user), signIn, signOut,
-  }), [user, isLoading, signIn, signOut]);
+    user, isLoading, isAuthenticated: Boolean(user), signIn, signUp, signOut,
+  }), [user, isLoading, signIn, signUp, signOut]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
