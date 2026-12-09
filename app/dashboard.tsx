@@ -145,7 +145,7 @@ export default function DashboardScreen() {
 
             <View style={styles.footerNote}>
               <Text style={styles.footerTitle}>Vos données, toujours à jour</Text>
-              <Text style={styles.footerText}>L'application mobile consulte les mêmes données que votre espace web Le Rêve.</Text>
+              <Text style={styles.footerText}>L&apos;application mobile consulte les mêmes données que votre espace web Le Rêve.</Text>
             </View>
           </>
         )}
