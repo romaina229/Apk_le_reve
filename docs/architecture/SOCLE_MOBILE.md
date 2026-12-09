@@ -45,3 +45,14 @@ Chaque écran connecté doit traiter explicitement chargement, absence de donné
 - EAS Preview : APK de test interne.
 - EAS Production : Android App Bundle (AAB).
 - Les secrets de signature et identifiants EAS restent hors du dépôt.
+
+
+## Fonctionnalités intégrées dans le premier jalon
+- Connexion et restauration de session.
+- Récupération du mot de passe en trois étapes (demande, vérification, nouveau mot de passe).
+- Tableau de bord et dépenses : consultation, filtres, ajout et bascule payé / à payer.
+- Catégories chargées depuis le catalogue partagé; l'application mobile ne propose aucune création ni modification de catégorie.
+- Le cache des dépenses et du tableau de bord est invalidé après une mutation réussie.
+
+## Tests et publication
+Le workflow GitHub Actions vérifie les dépendances Expo, TypeScript, ESLint et l'export JavaScript Android. L'APK EAS Preview et l'AAB de production nécessitent un compte Expo lié au dépôt via `eas init`, puis un essai sur un appareil Android réel.
