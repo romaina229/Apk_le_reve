@@ -348,7 +348,7 @@ export default function ExpensesScreen() {
 
             <Text style={styles.fieldLabel}>Catégorie</Text>
             {categories.length === 0 ? (
-              <Text style={styles.muted}>Aucune catégorie n&apos;est disponible. Contactez l'administration de Le Rêve.</Text>
+              <Text style={styles.muted}>Aucune catégorie n&apos;est disponible. Contactez l&apos;administration de Le Rêve.</Text>
             ) : (
               <View style={styles.categoryChoices}>
                 {categories.map((category) => (
