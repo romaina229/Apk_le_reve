@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Le Rêve",
-    "slug": "le-reve-mobile",
+    "slug": "le-reve",
     "scheme": "lereve",
     "version": "1.0.0",
     "orientation": "portrait",
