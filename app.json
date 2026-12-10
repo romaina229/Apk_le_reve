@@ -30,6 +30,11 @@
       ],
       "expo-splash-screen",
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "699fe074-2980-461b-aaa1-5aa53f86b167"
+      }
+    }
   }
 }
