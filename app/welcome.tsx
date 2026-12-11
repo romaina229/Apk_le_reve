@@ -7,8 +7,9 @@ export default function WelcomeScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.content}>
-        <View style={styles.brandMark}>💍</View>
-        <Text style={styles.title}>Préparez le plus beau jour de votre vie.</Text>
+        <View style={styles.brandMark}><Text style={styles.brandInitial}>💍</Text></View>
+        <Text style={styles.title}>Bienvenue</Text>
+        <Text style={styles.description}>Connectez-vous pour accéder à votre espace mariage</Text>
         <View style={styles.bottom}>
           <Pressable accessibilityRole="button" onPress={() => router.push("/login")}
             style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}>
@@ -27,11 +28,11 @@ export default function WelcomeScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { flex: 1, padding: spacing.xl, justifyContent: "center" },
-  brandMark: { width: 58, height: 58, borderRadius: 20, backgroundColor: colors.primary,
+  brandMark: { width: 58, height: 58, borderRadius: 20,
     alignItems: "center", justifyContent: "center", marginBottom: 42 },
-  brandInitial: { color: colors.white, fontSize: 30, fontWeight: "700" },
+  brandInitial: { color: colors.white, alignContent: "center", alignItems: "center", fontSize: 40, fontWeight: "700" },
   eyebrow: { color: colors.primary, fontSize: 11, letterSpacing: 1.7, fontWeight: "700", marginBottom: 16 },
-  title: { color: colors.text, fontSize: 28, lineHeight: 36, fontWeight: "700", letterSpacing: -1.1 },
+  title: { color: colors.text, alignItems: "center", fontSize: 28, lineHeight: 36, fontWeight: "700", letterSpacing: -1.1 },
   description: { color: colors.muted, fontSize: 16, lineHeight: 25, marginTop: 18, maxWidth: 340 },
   bottom: { marginTop: 56 },
   button: { minHeight: 56, backgroundColor: colors.primary, borderRadius: radius.lg,

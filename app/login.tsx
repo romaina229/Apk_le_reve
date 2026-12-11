@@ -85,10 +85,6 @@ export default function LoginScreen() {
           >
             {loading ? <ActivityIndicator color={colors.white} /> : <Text style={styles.buttonText}>Se connecter</Text>}
           </Pressable>
-
-          <Text style={styles.footnote}>
-            Vos identifiants sont transmis à l&apos;API sécurisée. Le jeton de session est conservé dans le stockage sécurisé de l&apos;appareil.
-          </Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
