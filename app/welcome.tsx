@@ -7,12 +7,8 @@ export default function WelcomeScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.content}>
-        <View style={styles.brandMark}><Text style={styles.brandInitial}>R</Text></View>
-        <Text style={styles.eyebrow}>VOTRE HISTOIRE, VOTRE ORGANISATION</Text>
+        <View style={styles.brandMark}>💍</View>
         <Text style={styles.title}>Préparez le plus beau jour de votre vie.</Text>
-        <Text style={styles.description}>
-          Retrouvez au même endroit les informations de votre mariage, votre budget et le suivi de vos dépenses.
-        </Text>
         <View style={styles.bottom}>
           <Pressable accessibilityRole="button" onPress={() => router.push("/login")}
             style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}>
@@ -35,7 +31,7 @@ const styles = StyleSheet.create({
     alignItems: "center", justifyContent: "center", marginBottom: 42 },
   brandInitial: { color: colors.white, fontSize: 30, fontWeight: "700" },
   eyebrow: { color: colors.primary, fontSize: 11, letterSpacing: 1.7, fontWeight: "700", marginBottom: 16 },
-  title: { color: colors.text, fontSize: 36, lineHeight: 43, fontWeight: "700", letterSpacing: -1.1 },
+  title: { color: colors.text, fontSize: 28, lineHeight: 36, fontWeight: "700", letterSpacing: -1.1 },
   description: { color: colors.muted, fontSize: 16, lineHeight: 25, marginTop: 18, maxWidth: 340 },
   bottom: { marginTop: 56 },
   button: { minHeight: 56, backgroundColor: colors.primary, borderRadius: radius.lg,
