@@ -3,20 +3,28 @@
     "name": "Le Rêve",
     "slug": "le-reve",
     "scheme": "lereve",
+    "description": "Organisez votre mariage : budget, dépenses et suivi des paiements.",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "experiments": {
       "typedRoutes": true
     },
     "ios": {
-      "bundleIdentifier": "com.shalomdigitalsolutions.lereve"
+      "bundleIdentifier": "com.shalomdigitalsolutions.lereve",
+      "buildNumber": "1",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.shalomdigitalsolutions.lereve",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#FFF8F2"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#7B3652"
       }
     },
     "plugins": [
@@ -27,7 +35,15 @@
           "configureAndroidBackup": true
         }
       ],
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFF8F2"
+        }
+      ],
       "expo-font"
     ],
     "extra": {

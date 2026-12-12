@@ -3,11 +3,6 @@ import { assertApiConfigured } from "@/config/env";
 import { notifyUnauthorized } from "@/services/auth/session-events";
 import { tokenStorage } from "@/services/auth/token-storage";
 
-/**
- * Le backend est hébergé sur Render (plan gratuit) : après inactivité, le premier
- * appel peut prendre 30 à 60 s (démarrage à froid). Un délai de 15 s provoquait
- * des échecs, et donc des déconnexions injustifiées.
- */
 const REQUEST_TIMEOUT_MS = 60_000;
 
 /** Routes pour lesquelles un 401 signifie « identifiants incorrects », pas « session expirée ». */

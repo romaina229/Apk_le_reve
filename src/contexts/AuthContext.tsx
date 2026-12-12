@@ -51,8 +51,35 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, []);
 
   useEffect(() => {
-    void restoreSession();
-  }, [restoreSession]);
+    let cancelled = false;
+
+    const restore = async () => {
+      try {
+        const token = await tokenStorage.get();
+        if (!token) return;
+
+        const currentUser = await authService.me();
+        if (!cancelled) setUser(currentUser);
+      } catch (error) {
+        if (cancelled) return;
+
+        if (isUnauthorizedError(error)) {
+          await tokenStorage.clear();
+          setUser(null);
+        } else {
+          setSessionError("Connexion au serveur impossible. Vérifiez votre réseau puis réessayez.");
+        }
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    };
+
+    void restore();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const retrySession = useCallback(async () => {
     setIsLoading(true);

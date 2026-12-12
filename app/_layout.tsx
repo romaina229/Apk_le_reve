@@ -46,9 +46,7 @@ function RootNavigator() {
         <Stack.Screen name="forgot-password" />
       </Stack.Protected>
       <Stack.Protected guard={isAuthenticated}>
-        <Stack.Screen name="dashboard" />
-        <Stack.Screen name="expenses" />
-        <Stack.Screen name="wedding" />
+        <Stack.Screen name="(tabs)" />
       </Stack.Protected>
     </Stack>
   );
