@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { LegalLinks } from "@/components/LegalLinks";
 import { colors, radius, spacing } from "@/theme";
 
 export default function WelcomeScreen() {
@@ -17,7 +18,8 @@ export default function WelcomeScreen() {
           </Pressable>
           <Pressable accessibilityRole="button" onPress={() => router.push("/register")} style={styles.secondaryButton}>
             <Text style={styles.secondaryText}>Créer un compte</Text>
-          </Pressable>
+          </Pressable>         
+          <View style={styles.legal}><LegalLinks /></View>
           <Text style={styles.footnote}>Le Rêve · Une solution Shalom Digital Solutions</Text>
         </View>
       </View>
@@ -41,5 +43,6 @@ const styles = StyleSheet.create({
   buttonText: { color: colors.white, fontSize: 16, fontWeight: "700" },
   secondaryButton: { minHeight: 52, borderWidth: 1, borderColor: colors.primary, borderRadius: radius.lg, alignItems: "center", justifyContent: "center", marginTop: 12 },
   secondaryText: { color: colors.primary, fontSize: 15, fontWeight: "700" },
+  legal: { marginTop: 14 },
   footnote: { textAlign: "center", color: colors.subtle, fontSize: 11, marginTop: 20 },
 });
