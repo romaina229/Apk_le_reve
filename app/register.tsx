@@ -73,7 +73,6 @@ export default function RegisterScreen() {
           <Pressable accessibilityRole="button" onPress={() => router.replace("/login")} style={styles.loginLink}>
             <Text style={styles.loginText}>Vous avez déjà un compte ? Se connecter</Text>
           </Pressable>
-          <Text style={styles.note}>Votre compte utilise la même base de données que la version web Le Rêve.</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
