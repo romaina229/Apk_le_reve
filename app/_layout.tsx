@@ -39,6 +39,7 @@ function RootNavigator() {
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: "fade" }}>
       <Stack.Screen name="index" />
+      <Stack.Screen name="legal" />
       <Stack.Protected guard={!isAuthenticated}>
         <Stack.Screen name="welcome" />
         <Stack.Screen name="login" />

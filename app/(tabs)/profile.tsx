@@ -2,8 +2,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { useMutation } from "@tanstack/react-query";
 import Constants from "expo-constants";
 import { useState } from "react";
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { openLegal } from "@/components/LegalLinks";
 import { Card, PrimaryButton, ScreenHeader } from "@/components/ui";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiClient } from "@/services/api/client";
@@ -95,6 +96,16 @@ export default function ProfileScreen() {
           </Card>
           {notice ? <Text style={styles.notice}>{notice}</Text> : null}
 
+          <Text style={styles.sectionTitle}>Informations légales</Text>
+          <Card style={styles.legalCard}>
+            {([["privacy", "Politique de confidentialité"], ["terms", "Conditions d'utilisation"], ["mentions", "Mentions légales"]] as const).map(([doc, label], index) => (
+              <Pressable key={doc} accessibilityRole="button" accessibilityLabel={label} onPress={() => openLegal(doc)} style={[styles.legalRow, index > 0 && styles.legalRowBorder]}>
+                <Text style={styles.legalLabel}>{label}</Text>
+                <Ionicons name="chevron-forward" size={18} color={colors.subtle} />
+              </Pressable>
+            ))}
+          </Card>
+
           <View style={styles.signOut}><PrimaryButton label="Se déconnecter" variant="danger" icon="log-out-outline" onPress={confirmSignOut} loading={signingOut} /></View>
 
           <Text style={styles.version}>Le Rêve · version {Constants.expoConfig?.version ?? "1.0.0"}</Text>
@@ -123,6 +134,11 @@ const styles = StyleSheet.create({
   input: { minHeight: 52, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: 14, color: colors.text, backgroundColor: colors.surface, fontSize: 15 },
   error: { color: colors.danger, fontSize: 13, lineHeight: 19, marginTop: 14 },
   notice: { color: colors.success, backgroundColor: colors.successSoft, borderRadius: radius.md, padding: 12, fontSize: 13, marginTop: 14, overflow: "hidden" },
+  sectionTitle: { color: colors.text, fontSize: 15, fontWeight: "700", marginTop: 24, marginBottom: 10 },
+  legalCard: { padding: 0, overflow: "hidden" },
+  legalRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 54, paddingHorizontal: 16 },
+  legalRowBorder: { borderTopWidth: 1, borderTopColor: colors.border },
+  legalLabel: { color: colors.text, fontSize: 15 },
   signOut: { marginTop: 26 },
   version: { color: colors.subtle, fontSize: 12, textAlign: "center", marginTop: 14 },
 });
